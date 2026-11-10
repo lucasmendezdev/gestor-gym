@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Ingresar</title>
 <link rel="icon" href="img/icono.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/estilos.css?v=17">
+<link rel="stylesheet" href="css/estilos.css?v=18">
 </head>
 <body class="pagina-login">
 <main class="login">
@@ -27,6 +27,29 @@
       <label for="clave">Contraseña</label>
       <input id="clave" type="password" autocomplete="current-password" required>
       <button type="submit" class="boton">Ingresar</button>
+    </form>
+    <button type="button" class="enlace" data-ir="recuperar">Olvidé mi contraseña</button>
+  </section>
+
+  <section data-panel="recuperar" class="tarjeta" aria-labelledby="t-recuperar" hidden>
+    <h2 id="t-recuperar">Recuperar contraseña</h2>
+    <p class="suave">Escribí tu email y te mandamos un enlace para elegir una contraseña nueva.</p>
+    <form id="form-recuperar" novalidate>
+      <label for="recuperar-email">Email</label>
+      <input id="recuperar-email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
+      <button type="submit" class="boton">Enviar enlace</button>
+    </form>
+    <button type="button" class="enlace" data-ir="login">Volver a ingresar</button>
+  </section>
+
+  <section data-panel="nueva" class="tarjeta" aria-labelledby="t-nueva" hidden>
+    <h2 id="t-nueva">Elegí tu contraseña nueva</h2>
+    <form id="form-nueva" novalidate>
+      <label for="nueva-clave">Contraseña nueva (mínimo 8 caracteres)</label>
+      <input id="nueva-clave" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="nueva-clave2">Repetí la contraseña</label>
+      <input id="nueva-clave2" type="password" autocomplete="new-password" minlength="8" required>
+      <button type="submit" class="boton">Guardar contraseña</button>
     </form>
   </section>
 
@@ -66,6 +89,6 @@
   <p class="suave version centrado" data-version></p>
 </main>
 <script src="js/vendor/supabase.js"></script>
-<script type="module" src="js/login.js?v=17"></script>
+<script type="module" src="js/login.js?v=18"></script>
 </body>
 </html>

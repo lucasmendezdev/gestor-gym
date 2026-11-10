@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=17';
-import { configurado, cliente, obtenerPerfil, rpc, traducirError, aplicarMarca } from './comun.js?v=17';
+import { CONFIG } from './config.js?v=18';
+import { configurado, cliente, obtenerPerfil, rpc, traducirError, aplicarMarca, ES_RECUPERACION, ENLACE_CON_ERROR } from './comun.js?v=18';
 
 const $ = (id) => document.getElementById(id);
 aplicarMarca();
@@ -31,6 +31,20 @@ async function decidir() {
 async function salir() {
   try { await cliente().auth.signOut(); } catch (_) { /* igual volvemos al inicio */ }
   mostrar('login');
+}
+
+function limpiarHash() {
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (_) { /* no es grave */ }
+}
+const ENLACE_VENCIDO = 'El enlace venció o ya se usó. Pedí uno nuevo.';
+
+// Llegó desde el enlace del correo: si el enlace sirvió, hay una sesión de recuperación.
+async function volverDelCorreo() {
+  const { data } = await cliente().auth.getSession();
+  limpiarHash();
+  if (data && data.session) return mostrar('nueva');
+  mostrar('recuperar');
+  mensaje(ENLACE_VENCIDO);
 }
 
 async function enviar(form, accion) {
@@ -67,6 +81,37 @@ function iniciar() {
     });
   });
 
+  document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => {
+    const mail = $('email').value.trim();
+    mostrar(b.dataset.ir);
+    if (b.dataset.ir === 'recuperar' && mail) $('recuperar-email').value = mail;
+  }));
+
+  $('form-recuperar').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    enviar(ev.currentTarget, async () => {
+      const email = $('recuperar-email').value.trim();
+      if (!email) throw new Error('Escribí tu email.');
+      const { error } = await cliente().auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      if (error) throw error;
+      // Mismo mensaje exista o no la cuenta: no revelamos qué emails están registrados.
+      mensaje('Si ese email tiene una cuenta, te enviamos un enlace para elegir una contraseña nueva. Revisá también la carpeta de spam.');
+    });
+  });
+
+  $('form-nueva').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    enviar(ev.currentTarget, async () => {
+      const a = $('nueva-clave').value;
+      if (a.length < 8) throw new Error('La contraseña tiene que tener al menos 8 caracteres.');
+      if (a !== $('nueva-clave2').value) throw new Error('Las dos contraseñas no coinciden.');
+      const { error } = await cliente().auth.updateUser({ password: a });
+      if (error) throw error;
+      $('nueva-clave').value = ''; $('nueva-clave2').value = '';
+      await decidir();
+    });
+  });
+
   $('form-setup').addEventListener('submit', (ev) => {
     ev.preventDefault();
     enviar(ev.currentTarget, async () => {
@@ -84,6 +129,9 @@ function iniciar() {
   });
 
   document.querySelectorAll('[data-salir]').forEach((b) => b.addEventListener('click', salir));
+
+  if (ES_RECUPERACION) { volverDelCorreo().catch((e) => { mostrar('recuperar'); mensaje(traducirError(e)); }); return; }
+  if (ENLACE_CON_ERROR) { limpiarHash(); mostrar('recuperar'); mensaje(ENLACE_VENCIDO); return; }
 
   decidir().catch((e) => { mostrar('login'); mensaje(traducirError(e)); });
 }

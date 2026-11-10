@@ -1,6 +1,6 @@
-import { CONFIG } from './config.js?v=17';
-import { configurado, cliente, obtenerPerfil, traducirError, aplicarMarca, crear, icono, enLinea } from './comun.js?v=17';
-import { VISTAS } from './vistas.js?v=17';
+import { CONFIG } from './config.js?v=18';
+import { configurado, cliente, obtenerPerfil, traducirError, aplicarMarca, crear, icono, enLinea } from './comun.js?v=18';
+import { VISTAS } from './vistas.js?v=18';
 
 // Orden del menú. "principal" = va en la barra inferior del teléfono.
 const SECCIONES = [

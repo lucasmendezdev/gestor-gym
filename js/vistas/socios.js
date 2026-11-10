@@ -1,9 +1,9 @@
 // Sección Socios: búsqueda, alta y ficha.
-import { crear, rpc, traducirError, enLinea } from '../comun.js?v=17';
-import { estadoSocio, hoyEn } from '../formato.js?v=17';
-import { esUuid } from '../ui.js?v=17';
-import { vistaSocioNuevo } from './socio_nuevo.js?v=17';
-import { vistaFicha } from './ficha.js?v=17';
+import { crear, rpc, traducirError, enLinea } from '../comun.js?v=18';
+import { estadoSocio, hoyEn } from '../formato.js?v=18';
+import { esUuid } from '../ui.js?v=18';
+import { vistaSocioNuevo } from './socio_nuevo.js?v=18';
+import { vistaFicha } from './ficha.js?v=18';
 
 const ESPERA_MS = 350;
 

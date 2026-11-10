@@ -1,15 +1,22 @@
 // comun.js · conexión con Supabase y utilidades compartidas.
 // Regla de oro: lo que viene de la base se muestra SIEMPRE con textContent,
 // nunca con innerHTML.
-import { CONFIG } from './config.js?v=17';
+import { CONFIG } from './config.js?v=18';
 
-export const VERSION = 'Etapa 11 · v17';
+export const VERSION = 'Etapa 11 · v18';
 
 export function configurado() {
   const u = CONFIG.supabase_url || '';
   const k = CONFIG.supabase_anon_key || '';
   return u.startsWith('https://') && !u.includes('TU-PROYECTO') && k.length > 20 && !k.includes('PEGAR');
 }
+
+// Recuperar contraseña: Supabase manda al usuario de vuelta con datos en la parte
+// "#" de la dirección (type=recovery). La librería los borra al leerlos, por eso
+// se guardan acá, al cargar el archivo, ANTES de crear el cliente.
+const _hash = (typeof location !== 'undefined' && location.hash) || '';
+export const ES_RECUPERACION = /[#&]type=recovery(&|$)/.test(_hash);
+export const ENLACE_CON_ERROR = /[#&]error(_code|_description)?=/.test(_hash);
 
 let _cliente = null;
 export function cliente() {
@@ -18,7 +25,7 @@ export function cliente() {
     throw new Error('FALTA_LIBRERIA');
   }
   _cliente = window.supabase.createClient(CONFIG.supabase_url, CONFIG.supabase_anon_key, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: ES_RECUPERACION },
   });
   return _cliente;
 }
@@ -33,6 +40,8 @@ export function traducirError(e) {
   if (/invalid login credentials/i.test(m)) return 'Email o contraseña incorrectos.';
   if (/email not confirmed/i.test(m)) return 'Tenés que confirmar tu email antes de ingresar.';
   if (/rate limit|too many/i.test(m)) return 'Demasiados intentos. Esperá unos minutos y probá de nuevo.';
+  if (/different from the old password/i.test(m)) return 'La contraseña nueva tiene que ser distinta de la anterior.';
+  if (/password should be|weak password|at least \d+ characters/i.test(m)) return 'La contraseña es muy débil o muy corta. Usá al menos 8 caracteres.';
   if (/jwt expired|invalid jwt|not authenticated/i.test(m)) return 'Tu sesión venció. Volvé a ingresar.';
   if (/permission denied/i.test(m)) return 'No tenés permiso para hacer esto.';
   // Los mensajes que escribimos nosotros en la base ya vienen en español.

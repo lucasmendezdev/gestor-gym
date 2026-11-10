@@ -1,7 +1,7 @@
 // Rutinas · piezas compartidas: cómo se dibuja una rutina, su texto para WhatsApp y el panel para compartir.
-import { crear } from '../comun.js?v=17';
-import { fecha } from '../formato.js?v=17';
-import { aviso } from '../ui.js?v=17';
+import { crear } from '../comun.js?v=18';
+import { fecha } from '../formato.js?v=18';
+import { aviso } from '../ui.js?v=18';
 
 export const plural = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
 
