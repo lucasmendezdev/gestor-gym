@@ -345,3 +345,36 @@ a.dato.enlace-dato:hover, a.dato.enlace-dato:focus-visible { border-color: var(-
   .rutina-dia { break-inside: avoid; box-shadow: none; }
   body { background: #fff; color: #000; }
 }
+
+/* Aviso de cierre de sesión por inactividad */
+.aviso-inactividad { position: fixed; left: 50%; bottom: calc(var(--alto-inferior) + 1rem); transform: translateX(-50%); z-index: 50; width: min(92vw, 26rem); background: var(--superficie); color: var(--texto); border: 2px solid var(--acento); border-radius: var(--radio); box-shadow: var(--sombra); padding: 1rem; display: flex; flex-direction: column; gap: .75rem; }
+.aviso-inactividad p { margin: 0; font-weight: 600; }
+@media (min-width: 900px) { .aviso-inactividad { bottom: 1.5rem; } }
+
+/* ---------- Socios: listado, filtros y edición desde la lista ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 .25rem; }
+.chip { min-height: 44px; padding: 0 .9rem; border-radius: 999px; border: 1px solid var(--borde); background: var(--superficie);
+  color: var(--texto); font: inherit; font-weight: 600; cursor: pointer; }
+.chip.activo { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
+.socio-fila { display: flex; align-items: center; gap: .5rem; }
+.socio-fila .socio-cab { flex: 1; min-width: 0; }
+.boton.btn-editar-fila { flex: none; margin-right: .75rem; min-height: 44px; min-width: 44px; }
+.socio-item.editando { border-color: var(--acento); }
+.panel-edicion { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 88dvh; overflow-y: auto;
+  background: var(--superficie); color: var(--texto); border-top: 2px solid var(--acento); border-radius: 16px 16px 0 0;
+  box-shadow: 0 -6px 24px rgba(20, 32, 43, .25); padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom)); }
+.panel-cab { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: .5rem; }
+.panel-cab h3 { margin: 0; font-size: 1.1rem; }
+.panel-enlaces { margin: .75rem 0 0; }
+@media (min-width: 821px) {
+  .panel-edicion { left: 50%; right: auto; transform: translateX(-50%); width: min(560px, 92vw); }
+}
+@media (min-width: 1100px) {
+  .socios-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 1rem; align-items: start; }
+  .panel-edicion { position: sticky; top: 1rem; bottom: auto; left: auto; right: auto; transform: none; width: auto; max-height: calc(100dvh - 2rem);
+    border: 1px solid var(--acento); border-radius: var(--radio); box-shadow: var(--sombra); padding: 1rem; }
+}
+@media (max-width: 480px) {
+  .socio-fila { flex-direction: column; align-items: stretch; gap: 0; }
+  .boton.btn-editar-fila { align-self: flex-end; margin: 0 1rem .75rem; }
+}

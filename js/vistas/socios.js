@@ -1,9 +1,10 @@
-// Sección Socios: búsqueda, alta y ficha.
-import { crear, rpc, traducirError, enLinea } from '../comun.js?v=18';
-import { estadoSocio, hoyEn } from '../formato.js?v=18';
-import { esUuid } from '../ui.js?v=18';
-import { vistaSocioNuevo } from './socio_nuevo.js?v=18';
-import { vistaFicha } from './ficha.js?v=18';
+// Sección Socios: listado, alta y ficha. (busqueda() sigue siendo la búsqueda por servidor que usa Asistencia.)
+import { crear, rpc, traducirError, enLinea } from '../comun.js?v=20';
+import { estadoSocio, hoyEn } from '../formato.js?v=20';
+import { esUuid } from '../ui.js?v=20';
+import { vistaSocioNuevo } from './socio_nuevo.js?v=20';
+import { vistaFicha } from './ficha.js?v=20';
+import { listado } from './socios_lista.js?v=20';
 
 const ESPERA_MS = 350;
 
@@ -75,5 +76,5 @@ export function vistaSocios(contenedor, ctx, params) {
   const p = (params && params[0]) || '';
   if (p === 'nuevo') return vistaSocioNuevo(contenedor, ctx);
   if (esUuid(p)) return vistaFicha(contenedor, ctx, p);
-  return busqueda(contenedor, ctx);
+  return listado(contenedor, ctx);
 }

@@ -1,17 +1,17 @@
 // Ficha de un socio: datos, estado, edición, baja y reactivación.
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=18';
-import { estadoSocio, fecha, hoyEn } from '../formato.js?v=18';
-import { campo, aviso, enviar } from '../ui.js?v=18';
-import { formAviso } from './avisos.js?v=18';
-import { bloqueMembresia, cargarExtra } from './ficha_membresia.js?v=18';
-import { bloqueRutinas } from './ficha_rutinas.js?v=18';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=20';
+import { estadoSocio, fecha, hoyEn } from '../formato.js?v=20';
+import { campo, aviso, enviar } from '../ui.js?v=20';
+import { formAviso } from './avisos.js?v=20';
+import { bloqueMembresia, cargarExtra } from './ficha_membresia.js?v=20';
+import { bloqueRutinas } from './ficha_rutinas.js?v=20';
 
 export function vistaFicha(contenedor, ctx, id) {
   let activa = true;
   const esDueno = ctx.perfil.rol === 'dueno';
   const zona = crear('div', { class: 'zona-ficha', 'aria-live': 'polite' });
   contenedor.replaceChildren(
-    crear('p', {}, crear('a', { href: '#/socios', class: 'enlace-simple', id: 'volver' }, '← Volver a la búsqueda')),
+    crear('p', {}, crear('a', { href: '#/socios', class: 'enlace-simple', id: 'volver' }, '← Volver a Socios')),
     zona);
   let pendiente = ctx.flash;   // aviso que viene de otra pantalla (por ejemplo, "Socio creado")
   ctx.flash = null;

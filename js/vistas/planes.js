@@ -1,7 +1,7 @@
 // Planes (solo dueño): versión mínima. Se completa en la Etapa 8.
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=18';
-import { moneda } from '../formato.js?v=18';
-import { campo, aviso, enviar, flash } from '../ui.js?v=18';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=20';
+import { moneda } from '../formato.js?v=20';
+import { campo, aviso, enviar, flash } from '../ui.js?v=20';
 
 export function vistaPlanes(contenedor, ctx) {
   let activa = true;

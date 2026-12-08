@@ -1,6 +1,7 @@
-import { CONFIG } from './config.js?v=18';
-import { configurado, cliente, obtenerPerfil, traducirError, aplicarMarca, crear, icono, enLinea } from './comun.js?v=18';
-import { VISTAS } from './vistas.js?v=18';
+import { CONFIG } from './config.js?v=20';
+import { configurado, cliente, obtenerPerfil, traducirError, aplicarMarca, crear, icono, enLinea } from './comun.js?v=20';
+import { VISTAS } from './vistas.js?v=20';
+import { iniciarInactividad } from './inactividad.js?v=20';
 
 // Orden del menú. "principal" = va en la barra inferior del teléfono.
 const SECCIONES = [
@@ -20,11 +21,22 @@ let ctx = null;
 let visibles = [];
 let limpiar = null;
 
-function irAlLogin() { location.replace('index.html'); }
+let cerrandoPorInactividad = false;
+function irAlLogin() { if (!cerrandoPorInactividad) location.replace('index.html'); }
 
 async function salir() {
   try { await cliente().auth.signOut(); } catch (_) { /* igual salimos */ }
   irAlLogin();
+}
+
+// Nadie tocó la pantalla en un rato: se cierra la sesión (también en el servidor) y
+// el login lo explica con un mensaje.
+async function cerrarPorInactividad() {
+  cerrandoPorInactividad = true;
+  try { await cliente().auth.signOut(); } catch (_) {
+    try { await cliente().auth.signOut({ scope: 'local' }); } catch (__) { /* igual salimos */ }
+  }
+  location.replace('index.html?s=inactividad');
 }
 
 function seccionActual() {
@@ -142,6 +154,8 @@ async function arrancar() {
     if (!$('panel-mas').hidden && !ev.target.closest('#panel-mas, #boton-mas')) alternarMas(false);
   });
   cliente().auth.onAuthStateChange((evento) => { if (evento === 'SIGNED_OUT') irAlLogin(); });
+
+  iniciarInactividad({ cerrar: cerrarPorInactividad });
 
   avisoConexion();
   document.body.classList.remove('cargando');

@@ -1,8 +1,8 @@
 // Rutinas · detalle de lo que recibió un socio: ver, imprimir y mandar por WhatsApp.
-import { crear, cliente, traducirError } from '../comun.js?v=18';
-import { fecha } from '../formato.js?v=18';
-import { aviso, esUuid } from '../ui.js?v=18';
-import { dibujarContenido, resumenDias, textoRutina, panelCompartir, cabeceraImpresion } from './rutinas_comun.js?v=18';
+import { crear, cliente, traducirError } from '../comun.js?v=20';
+import { fecha } from '../formato.js?v=20';
+import { aviso, esUuid } from '../ui.js?v=20';
+import { dibujarContenido, resumenDias, textoRutina, panelCompartir, cabeceraImpresion } from './rutinas_comun.js?v=20';
 
 export const MOTIVOS = { reemplazada: 'Reemplazada por otra rutina', manual: 'Finalizada', membresia_cerrada: 'Se cerró la membresía', baja: 'El socio fue dado de baja' };
 

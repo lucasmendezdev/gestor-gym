@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=18';
-import { configurado, cliente, obtenerPerfil, rpc, traducirError, aplicarMarca, ES_RECUPERACION, ENLACE_CON_ERROR } from './comun.js?v=18';
+import { CONFIG } from './config.js?v=20';
+import { configurado, cliente, obtenerPerfil, rpc, traducirError, aplicarMarca, ES_RECUPERACION, ENLACE_CON_ERROR } from './comun.js?v=20';
 
 const $ = (id) => document.getElementById(id);
 aplicarMarca();
@@ -133,7 +133,13 @@ function iniciar() {
   if (ES_RECUPERACION) { volverDelCorreo().catch((e) => { mostrar('recuperar'); mensaje(traducirError(e)); }); return; }
   if (ENLACE_CON_ERROR) { limpiarHash(); mostrar('recuperar'); mensaje(ENLACE_VENCIDO); return; }
 
-  decidir().catch((e) => { mostrar('login'); mensaje(traducirError(e)); });
+  // Volvió por cierre de sesión por inactividad: lo explicamos (el aviso va DESPUÉS de decidir,
+  // porque mostrar() limpia los mensajes).
+  const porInactividad = /[?&]s=inactividad(&|$)/.test(location.search);
+  if (porInactividad) { try { history.replaceState(null, '', location.pathname); } catch (_) { /* no es grave */ } }
+  decidir()
+    .then(() => { if (porInactividad && !$('form-login').closest('[data-panel]').hidden) mensaje('Cerramos tu sesión porque estuvo un rato sin uso. Ingresá de nuevo.'); })
+    .catch((e) => { mostrar('login'); mensaje(traducirError(e)); });
 }
 
 iniciar();
