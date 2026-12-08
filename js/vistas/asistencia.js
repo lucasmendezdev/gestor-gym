@@ -1,7 +1,7 @@
 // Asistencia: entradas, salidas y quién está adentro (Etapa 7). No muestra importes.
-import { crear, rpc, traducirError, enLinea } from '../comun.js?v=20';
-import { estadoSocio, hoyEn, fechaHora, plural } from '../formato.js?v=20';
-import { campo, aviso, enviar, nuevaClave } from '../ui.js?v=20';
+import { crear, rpc, traducirError, enLinea } from '../comun.js?v=21';
+import { estadoSocio, hoyEn, fechaHora, plural } from '../formato.js?v=21';
+import { campo, aviso, enviar, nuevaClave } from '../ui.js?v=21';
 
 const ESPERA_MS = 350;
 const hora = (iso, zona) => fechaHora(iso, zona).split(' ')[1] || '—';

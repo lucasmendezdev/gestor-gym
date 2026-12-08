@@ -1,10 +1,10 @@
 // Sección Socios: listado, alta y ficha. (busqueda() sigue siendo la búsqueda por servidor que usa Asistencia.)
-import { crear, rpc, traducirError, enLinea } from '../comun.js?v=20';
-import { estadoSocio, hoyEn } from '../formato.js?v=20';
-import { esUuid } from '../ui.js?v=20';
-import { vistaSocioNuevo } from './socio_nuevo.js?v=20';
-import { vistaFicha } from './ficha.js?v=20';
-import { listado } from './socios_lista.js?v=20';
+import { crear, rpc, traducirError, enLinea } from '../comun.js?v=21';
+import { estadoSocio, hoyEn } from '../formato.js?v=21';
+import { esUuid } from '../ui.js?v=21';
+import { vistaSocioNuevo } from './socio_nuevo.js?v=21';
+import { vistaFicha } from './ficha.js?v=21';
+import { listado } from './socios_lista.js?v=21';
 
 const ESPERA_MS = 350;
 

@@ -1,8 +1,8 @@
 // Caja: abrir, cerrar, ingresos, gastos, retiros y anulaciones (Etapa 5).
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=20';
-import { moneda, fechaHora, hoyEn } from '../formato.js?v=20';
-import { campo, aviso, enviar, flash, nuevaClave } from '../ui.js?v=20';
-import { leerMonto } from './ficha_membresia.js?v=20';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=21';
+import { moneda, fechaHora, hoyEn } from '../formato.js?v=21';
+import { campo, aviso, enviar, flash, nuevaClave } from '../ui.js?v=21';
+import { leerMonto } from './ficha_membresia.js?v=21';
 
 const TIPOS = { cobro_cuota: 'Cobro de cuota', ingreso: 'Ingreso', retiro: 'Retiro', gasto: 'Gasto', anulacion: 'Anulación' };
 

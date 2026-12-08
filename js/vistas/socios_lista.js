@@ -1,7 +1,8 @@
 // Listado de socios: todos juntos, con estado, filtros, búsqueda y (solo dueño) edición desde la lista.
-import { crear, rpc, traducirError, enLinea } from '../comun.js?v=20';
-import { diasEntre, fecha, hoyEn, plural } from '../formato.js?v=20';
-import { campo, aviso, enviar, flash } from '../ui.js?v=20';
+import { crear, rpc, traducirError, enLinea } from '../comun.js?v=21';
+import { diasEntre, fecha, hoyEn, plural } from '../formato.js?v=21';
+import { campo, aviso, enviar, flash } from '../ui.js?v=21';
+import { formAviso } from './avisos.js?v=21';
 
 const FILTROS = [
   { id: 'todos', texto: 'Todos' },
@@ -11,6 +12,12 @@ const FILTROS = [
   { id: 'sinmem', texto: 'Sin membresía' },
   { id: 'congelado', texto: 'Congelados' },
   { id: 'baja', texto: 'De baja', soloDueno: true }
+];
+
+const ORDENES = [
+  { id: 'apellido', texto: 'Apellido (A–Z)' },
+  { id: 'atraso', texto: 'Más atrasados primero' },
+  { id: 'vence', texto: 'Vence más pronto' }
 ];
 
 // Texto sin tildes ni mayúsculas, para buscar.
@@ -39,6 +46,22 @@ export function estadoLista(s, hoy, diasAviso) {
   }
 }
 
+const porNombre = (a, b) => (a.apellido || '').localeCompare(b.apellido || '', 'es') || (a.nombre || '').localeCompare(b.nombre || '', 'es') || a.numero - b.numero;
+
+// Ordena una copia de la lista. Los que no tienen dato para ese orden van al final.
+export function ordenar(lista, orden) {
+  const c = lista.slice();
+  if (orden === 'atraso') {
+    const dias = (s) => (s.estado === 'vencida' ? (Number.isFinite(s.dias_atraso) ? s.dias_atraso : 0) : -1);
+    return c.sort((a, b) => (dias(b) - dias(a)) || porNombre(a, b));
+  }
+  if (orden === 'vence') {
+    const v = (s) => (s.estado === 'al_dia' || s.estado === 'vencida') && s.vence_el ? s.vence_el : '9999-12-31';
+    return c.sort((a, b) => (v(a) < v(b) ? -1 : v(a) > v(b) ? 1 : 0) || porNombre(a, b));
+  }
+  return c.sort(porNombre);
+}
+
 const pertenece = (grupo, filtro) => filtro === 'todos' || grupo === filtro || (filtro === 'activo' && grupo === 'pronto');
 
 export function listado(contenedor, ctx) {
@@ -48,10 +71,16 @@ export function listado(contenedor, ctx) {
   let socios = [];
   let filtro = ctx.filtroSocios && FILTROS.some((f) => f.id === ctx.filtroSocios) ? ctx.filtroSocios : 'todos';
   let editando = null;      // id del socio que se está editando
+  let sucio = false;        // hay cambios sin guardar en el panel
+  let orden = ctx.ordenSocios && ORDENES.some((o) => o.id === ctx.ordenSocios) ? ctx.ordenSocios : 'apellido';
   let boton = null;         // botón "Editar" que abrió el panel (para devolver el foco)
 
   const entrada = crear('input', { id: 'buscar', type: 'search', placeholder: 'N.º de socio, DNI, apellido o nombre',
     autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'search', maxlength: '60' });
+  const selOrden = crear('select', { id: 'orden', 'aria-label': 'Ordenar por',
+    onchange: () => { orden = selOrden.value; ctx.ordenSocios = orden; pintarLista(); } },
+    ...ORDENES.map((o) => crear('option', { value: o.id }, o.texto)));
+  selOrden.value = orden;
   const mensajes = crear('div', { class: 'zona-mensajes' });
   const chips = crear('div', { class: 'chips', role: 'group', 'aria-label': 'Filtrar por estado' });
   const estado = crear('div', { class: 'estado-busqueda', 'aria-live': 'polite' });
@@ -62,7 +91,8 @@ export function listado(contenedor, ctx) {
   contenedor.replaceChildren(
     crear('div', { class: 'cabecera-vista' }, crear('h2', {}, 'Socios'), nuevo),
     mensajes,
-    crear('div', { class: 'tarjeta' }, crear('label', { for: 'buscar' }, 'Buscar socio'), entrada),
+    crear('div', { class: 'tarjeta' }, crear('label', { for: 'buscar' }, 'Buscar socio'), crear('div', { class: 'buscar-orden' }, entrada,
+      crear('label', { for: 'orden', class: 'solo-lectores' }, 'Ordenar por'), selOrden)),
     chips,
     crear('div', { class: 'socios-layout' }, crear('div', { class: 'socios-columna' }, estado, lista), panel));
   flash(ctx, mensajes);
@@ -98,16 +128,28 @@ export function listado(contenedor, ctx) {
     const btn = esDueno
       ? crear('button', { type: 'button', class: 'boton secundario chico btn-editar-fila', 'data-socio': s.socio_id,
           'aria-label': 'Editar a ' + s.apellido + ', ' + s.nombre,
-          onclick: (ev) => abrirEdicion(s, ev.currentTarget) }, 'Editar')
+          onclick: (ev) => salirDelPanel(() => abrirEdicion(s, ev.currentTarget)) }, 'Editar')
       : null;
+    const acciones = [];
+    const pendiente = e.grupo === 'pendiente', pronto = e.grupo === 'pronto';
+    if (esDueno && (pendiente || pronto)) {
+      acciones.push(crear('a', { href: '#/cobrar/' + s.socio_id, class: 'boton chico enlace-boton btn-cobrar-fila', 'data-socio': s.socio_id,
+        'aria-label': 'Cobrar a ' + s.apellido + ', ' + s.nombre }, 'Cobrar'));
+    }
+    if (ctx.edicion !== 'base' && (pronto || (pendiente && s.tiene_cobros !== false))) {
+      acciones.push(crear('button', { type: 'button', class: 'boton secundario chico btn-wa-fila', 'data-socio': s.socio_id,
+        'aria-label': 'Avisar por WhatsApp a ' + s.apellido + ', ' + s.nombre,
+        onclick: (ev) => abrirAviso(s, ev.currentTarget, pendiente ? 'mora' : 'vencimiento') }, 'WhatsApp'));
+    }
+    if (btn) acciones.push(btn);
     return crear('li', { class: 'socio-item' + (s.socio_id === editando ? ' editando' : ''), 'data-socio': s.socio_id },
-      crear('div', { class: 'socio-fila' }, cab, btn));
+      crear('div', { class: 'socio-fila' }, cab, acciones.length ? crear('div', { class: 'socio-acciones' }, ...acciones) : null));
   }
 
   function pintarLista() {
     const q = plano(entrada.value.trim());
     ctx.busqueda = entrada.value.trim();
-    const filas = socios.filter((s) => pertenece(info(s).grupo, filtro) && coincide(s, q));
+    const filas = ordenar(socios.filter((s) => pertenece(info(s).grupo, filtro) && coincide(s, q)), orden);
     lista.replaceChildren(...filas.map(fila));
     const total = socios.length;
     if (!total) estado.replaceChildren(crear('p', { class: 'suave' }, 'Todavía no hay socios cargados. Podés dar de alta al primero con «Nuevo socio».'));
@@ -117,7 +159,30 @@ export function listado(contenedor, ctx) {
       filas.length === total ? (total === 1 ? '1 socio.' : total + ' socios.') : filas.length + ' de ' + total + ' socios.'));
   }
 
+  // Si hay cambios sin guardar pide confirmación antes de seguir; si no, sigue directo.
+  function salirDelPanel(seguir) {
+    if (!sucio) { seguir(); return; }
+    const seguirEd = crear('button', { type: 'button', class: 'boton', id: 'dlg-seguir' }, 'Seguir editando');
+    const descartar = crear('button', { type: 'button', class: 'boton secundario peligro', id: 'dlg-descartar' }, 'Descartar cambios');
+    const fondo = crear('div', { class: 'dialogo-fondo', id: 'dlg-descarte' },
+      crear('div', { class: 'dialogo', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'dlg-t', 'aria-describedby': 'dlg-d' },
+        crear('h2', { id: 'dlg-t' }, '¿Descartar los cambios?'),
+        crear('p', { id: 'dlg-d' }, 'Hay datos sin guardar. Si salís ahora, se pierden.'),
+        seguirEd, descartar));
+    const cerrarDlg = () => { fondo.remove(); };
+    seguirEd.onclick = () => { cerrarDlg(); const f = panel.querySelector('input,textarea'); if (f) f.focus(); };
+    descartar.onclick = () => { cerrarDlg(); sucio = false; seguir(); };
+    fondo.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); seguirEd.click(); }
+      if (ev.key === 'Tab') { ev.preventDefault(); (document.activeElement === seguirEd ? descartar : seguirEd).focus(); }
+    });
+    contenedor.append(fondo);
+    seguirEd.focus();
+  }
+
   function cerrarEdicion(devolverFoco) {
+    sucio = false;
+    if (typeof panel.limpiarAviso === 'function') { panel.limpiarAviso(); panel.limpiarAviso = null; }
     editando = null;
     panel.hidden = true;
     panel.replaceChildren();
@@ -126,6 +191,8 @@ export function listado(contenedor, ctx) {
   }
 
   function abrirEdicion(s, btn) {
+    sucio = false;
+    if (typeof panel.limpiarAviso === 'function') { panel.limpiarAviso(); panel.limpiarAviso = null; }
     editando = s.socio_id; boton = btn;
     lista.querySelectorAll('.socio-item.editando').forEach((li) => li.classList.remove('editando'));
     const li = btn.closest('.socio-item'); if (li) li.classList.add('editando');
@@ -136,14 +203,16 @@ export function listado(contenedor, ctx) {
     const tel = crear('input', { id: 'e-tel', type: 'tel', inputmode: 'tel', maxlength: '20', value: s.telefono, required: true });
     const obs = crear('textarea', { id: 'e-obs', maxlength: '500', rows: '3' }); obs.value = s.observaciones || '';
     const err = crear('div', { 'aria-live': 'polite' });
+    const aviso_sucio = crear('p', { class: 'aviso-cambios', id: 'e-sucio', hidden: true, role: 'status' }, 'Tenés cambios sin guardar.');
     const f = crear('form', { class: 'formulario', novalidate: true },
       campo('Apellido', apellido), campo('Nombre', nombre),
       campo('DNI', dni, 'Cambiarlo es poco frecuente: verificá que sea correcto.'),
       campo('Teléfono (WhatsApp)', tel, 'Con código de área, sin 0 y sin 15. Ejemplo: 2604123456.'),
-      campo('Observaciones', obs), err,
+      campo('Observaciones', obs), aviso_sucio, err,
       crear('div', { class: 'fila-botones' },
         crear('button', { type: 'submit', class: 'boton' }, 'Guardar cambios'),
-        crear('button', { type: 'button', class: 'boton secundario', id: 'e-cancelar', onclick: () => cerrarEdicion(true) }, 'Cancelar')));
+        crear('button', { type: 'button', class: 'boton secundario', id: 'e-cancelar', onclick: () => salirDelPanel(() => cerrarEdicion(true)) }, 'Cancelar')));
+    f.addEventListener('input', () => { sucio = true; aviso_sucio.hidden = false; });
     enviar(f, err, async () => {
       const args = { p_id: s.socio_id, p_nombre: nombre.value, p_apellido: apellido.value, p_telefono: tel.value, p_observaciones: obs.value.trim() };
       if (dni.value.replace(/\D/g, '') !== s.dni) args.p_dni = dni.value;
@@ -156,7 +225,7 @@ export function listado(contenedor, ctx) {
     panel.replaceChildren(
       crear('div', { class: 'panel-cab' },
         crear('h3', { id: 'panel-titulo' }, 'Editar socio N.º ' + s.numero),
-        crear('button', { type: 'button', class: 'boton secundario chico', id: 'e-cerrar', 'aria-label': 'Cerrar edición', onclick: () => cerrarEdicion(true) }, 'Cerrar')),
+        crear('button', { type: 'button', class: 'boton secundario chico', id: 'e-cerrar', 'aria-label': 'Cerrar edición', onclick: () => salirDelPanel(() => cerrarEdicion(true)) }, 'Cerrar')),
       crear('span', { class: 'pastilla ' + e.clase, style: 'display:inline-block' }, e.texto),
       f,
       crear('p', { class: 'panel-enlaces' }, crear('a', { href: '#/socios/' + s.socio_id, class: 'enlace-simple', id: 'e-ficha' }, 'Ver ficha completa: membresía, cobros y rutina')));
@@ -165,7 +234,29 @@ export function listado(contenedor, ctx) {
     panel.scrollIntoView({ block: 'nearest' });
   }
 
-  panel.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); cerrarEdicion(true); } });
+  // Aviso por WhatsApp desde la fila: reutiliza el panel y el mismo formulario que la pantalla Avisos.
+  function abrirAviso(s, btn, tipo) {
+    salirDelPanel(() => {
+      sucio = false;
+      if (typeof panel.limpiarAviso === 'function') { panel.limpiarAviso(); panel.limpiarAviso = null; }
+      editando = s.socio_id; boton = btn;
+      lista.querySelectorAll('.socio-item.editando').forEach((li) => li.classList.remove('editando'));
+      const li = btn.closest('.socio-item'); if (li) li.classList.add('editando');
+      const cerrar = () => cerrarEdicion(true);
+      const f = formAviso({ ctx, socioId: s.socio_id, nombre: s.apellido + ', ' + s.nombre, tipo, cerrar,
+        alRegistrar: async () => { ctx.flash = 'Aviso registrado.'; cerrarEdicion(false); mensajes.replaceChildren(); flash(ctx, mensajes); } });
+      panel.limpiarAviso = f.limpiar;
+      panel.replaceChildren(
+        crear('div', { class: 'panel-cab' },
+          crear('h3', { id: 'panel-titulo' }, tipo === 'mora' ? 'Avisar pago pendiente' : 'Avisar vencimiento'),
+          crear('button', { type: 'button', class: 'boton secundario chico', id: 'e-cerrar', 'aria-label': 'Cerrar aviso', onclick: cerrar }, 'Cerrar')),
+        f);
+      panel.hidden = false;
+      panel.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  panel.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !ev.defaultPrevented) { ev.preventDefault(); salirDelPanel(() => cerrarEdicion(true)); } });
 
   async function cargar(silencioso) {
     if (!enLinea()) { estado.replaceChildren(aviso('Sin conexión a internet. No se puede cargar la lista hasta que vuelva.')); return; }

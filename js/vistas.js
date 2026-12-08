@@ -1,15 +1,15 @@
 // vistas.js · qué se muestra en cada sección.
 // Cada etapa reemplaza una "vistaPendiente" por la pantalla real.
-import { crear } from './comun.js?v=20';
-import { vistaInicio } from './vistas/inicio.js?v=20';
-import { vistaSocios } from './vistas/socios.js?v=20';
-import { vistaAsistencia } from './vistas/asistencia.js?v=20';
-import { vistaCobrar } from './vistas/cobrar.js?v=20';
-import { vistaCaja } from './vistas/caja.js?v=20';
-import { vistaReportes } from './vistas/reportes.js?v=20';
-import { vistaAvisos } from './vistas/avisos.js?v=20';
-import { vistaConfiguracion } from './vistas/configuracion.js?v=20';
-import { vistaRutinas } from './vistas/rutinas.js?v=20';
+import { crear } from './comun.js?v=21';
+import { vistaInicio } from './vistas/inicio.js?v=21';
+import { vistaSocios } from './vistas/socios.js?v=21';
+import { vistaAsistencia } from './vistas/asistencia.js?v=21';
+import { vistaCobrar } from './vistas/cobrar.js?v=21';
+import { vistaCaja } from './vistas/caja.js?v=21';
+import { vistaReportes } from './vistas/reportes.js?v=21';
+import { vistaAvisos } from './vistas/avisos.js?v=21';
+import { vistaConfiguracion } from './vistas/configuracion.js?v=21';
+import { vistaRutinas } from './vistas/rutinas.js?v=21';
 
 export function vistaPendiente(etapa, descripcion) {
   return (contenedor) => {

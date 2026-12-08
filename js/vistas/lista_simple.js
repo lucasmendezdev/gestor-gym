@@ -1,6 +1,6 @@
 // Lista simple de "nombre + activo" (medios de pago y categorías de gasto). Solo dueño.
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=20';
-import { campo, aviso, enviar, flash } from '../ui.js?v=20';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=21';
+import { campo, aviso, enviar, flash } from '../ui.js?v=21';
 
 export function vistaListaSimple(contenedor, ctx, cfg) {
   let activa = true;

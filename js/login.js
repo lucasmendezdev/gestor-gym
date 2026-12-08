@@ -1,5 +1,5 @@
-import { CONFIG } from './config.js?v=20';
-import { configurado, cliente, obtenerPerfil, rpc, traducirError, aplicarMarca, ES_RECUPERACION, ENLACE_CON_ERROR } from './comun.js?v=20';
+import { CONFIG } from './config.js?v=21';
+import { configurado, cliente, obtenerPerfil, rpc, traducirError, aplicarMarca, ES_RECUPERACION, ENLACE_CON_ERROR } from './comun.js?v=21';
 
 const $ = (id) => document.getElementById(id);
 aplicarMarca();

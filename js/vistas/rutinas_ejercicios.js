@@ -1,6 +1,6 @@
 // Rutinas · catálogo de ejercicios (solo dueño). Los ejercicios se archivan, no se borran.
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=20';
-import { campo, aviso, enviar, flash } from '../ui.js?v=20';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=21';
+import { campo, aviso, enviar, flash } from '../ui.js?v=21';
 
 export function vistaEjercicios(contenedor, ctx) {
   let activa = true;
