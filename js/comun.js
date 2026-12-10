@@ -1,9 +1,9 @@
 // comun.js · conexión con Supabase y utilidades compartidas.
 // Regla de oro: lo que viene de la base se muestra SIEMPRE con textContent,
 // nunca con innerHTML.
-import { CONFIG } from './config.js?v=23';
+import { CONFIG } from './config.js?v=24';
 
-export const VERSION = 'Etapa 11 · v23';
+export const VERSION = 'Etapa 11 · v24';
 
 export function configurado() {
   const u = CONFIG.supabase_url || '';

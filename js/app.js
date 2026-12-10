@@ -1,7 +1,7 @@
-import { CONFIG } from './config.js?v=23';
-import { configurado, cliente, obtenerPerfil, traducirError, aplicarMarca, crear, icono, enLinea } from './comun.js?v=23';
-import { VISTAS } from './vistas.js?v=23';
-import { iniciarInactividad } from './inactividad.js?v=23';
+import { CONFIG } from './config.js?v=24';
+import { configurado, cliente, obtenerPerfil, traducirError, aplicarMarca, crear, icono, enLinea } from './comun.js?v=24';
+import { VISTAS } from './vistas.js?v=24';
+import { iniciarInactividad } from './inactividad.js?v=24';
 
 // Orden del menú. "principal" = va en la barra inferior del teléfono.
 const SECCIONES = [
@@ -77,6 +77,26 @@ function alternarMas(forzar) {
   if (b) b.setAttribute('aria-expanded', String(abrir));
 }
 
+const SUBTITULOS = {
+  inicio: 'Lo que pasa hoy en tu gimnasio.',
+  socios: 'Buscá, filtrá y editá a tus socios.',
+  cobrar: 'Registrá el pago de una cuota.',
+  asistencia: 'Registrá entradas y salidas del día.',
+  caja: 'Efectivo, ingresos, gastos y retiros.',
+  rutinas: 'Armá y asigná rutinas de entrenamiento.',
+  avisos: 'Mensajes a socios con cuota vencida o por vencer.',
+  reportes: 'Cobros, asistencia y altas por período.',
+  configuracion: 'Datos, equipo e identidad del gimnasio.',
+};
+
+function subtitular(s) {
+  const h2 = $('contenido').querySelector('.cabecera-vista > h2');
+  if (!h2 || h2.textContent !== s.titulo || !SUBTITULOS[s.id]) return;
+  const caja = crear('div', { class: 'titulo-vista' });
+  h2.replaceWith(caja);
+  caja.append(h2, crear('p', { class: 'sub-vista suave' }, SUBTITULOS[s.id]));
+}
+
 function pintar() {
   const { s, params, corregir } = seccionActual();
   if (corregir) { history.replaceState(null, '', '#/' + s.id); }
@@ -94,6 +114,7 @@ function pintar() {
   try { limpiar = vista($('contenido'), ctx, params); } catch (e) {
     $('contenido').replaceChildren(crear('div', { class: 'tarjeta' }, crear('p', { class: 'error-texto' }, traducirError(e))));
   }
+  subtitular(s);
   if (!$('contenido').contains(document.activeElement)) $('contenido').focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }

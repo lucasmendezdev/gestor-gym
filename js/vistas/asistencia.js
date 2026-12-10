@@ -1,7 +1,7 @@
 // Asistencia: entradas, salidas y quién está adentro (Etapa 7). No muestra importes.
-import { crear, rpc, traducirError, enLinea } from '../comun.js?v=23';
-import { estadoSocio, hoyEn, fechaHora, plural } from '../formato.js?v=23';
-import { campo, aviso, enviar, nuevaClave } from '../ui.js?v=23';
+import { crear, rpc, traducirError, enLinea } from '../comun.js?v=24';
+import { estadoSocio, hoyEn, fechaHora, plural } from '../formato.js?v=24';
+import { campo, aviso, enviar, nuevaClave } from '../ui.js?v=24';
 
 const ESPERA_MS = 350;
 const hora = (iso, zona) => fechaHora(iso, zona).split(' ')[1] || '—';
@@ -24,8 +24,12 @@ export function vistaAsistencia(contenedor, ctx) {
 
   contenedor.replaceChildren(
     crear('div', { class: 'cabecera-vista' }, crear('h2', {}, 'Asistencia')),
-    crear('div', { class: 'tarjeta' }, crear('label', { for: 'buscar' }, 'Buscar socio'), entrada),
-    resultado, estado, lista, panel, zonaAdentro);
+    crear('div', { class: 'dos-columnas' },
+      crear('div', { class: 'col-principal' },
+        crear('div', { class: 'tarjeta buscador-grande' }, crear('label', { for: 'buscar' }, 'Buscar socio'), entrada,
+          crear('p', { class: 'suave ayuda-buscador' }, 'Escribí el N.º de socio o el DNI y apretá Enter.')),
+        resultado, estado, lista, panel),
+      crear('div', { class: 'col-lateral' }, zonaAdentro)));
 
   const cerrarPanel = () => panel.replaceChildren();
   const abrirPanel = (titulo, cont) => { panel.replaceChildren(crear('h3', {}, titulo), cont); panel.scrollIntoView({ block: 'nearest' }); };

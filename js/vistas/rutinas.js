@@ -4,12 +4,12 @@
 //   #/rutinas/nueva · #/rutinas/editar/<id>   editor (dueño)
 //   #/rutinas/ver/<id>              ver una plantilla
 //   #/rutinas/asignacion/<id>       lo que recibió un socio (ver, imprimir, WhatsApp)
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=23';
-import { aviso, enviar, campo, flash, esUuid } from '../ui.js?v=23';
-import { vistaEjercicios } from './rutinas_ejercicios.js?v=23';
-import { vistaEditor } from './rutinas_editor.js?v=23';
-import { vistaAsignacion } from './rutina_asignada.js?v=23';
-import { dibujarContenido, resumenDias, cabeceraImpresion } from './rutinas_comun.js?v=23';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=24';
+import { aviso, enviar, campo, flash, esUuid } from '../ui.js?v=24';
+import { vistaEjercicios } from './rutinas_ejercicios.js?v=24';
+import { vistaEditor } from './rutinas_editor.js?v=24';
+import { vistaAsignacion } from './rutina_asignada.js?v=24';
+import { dibujarContenido, resumenDias, cabeceraImpresion } from './rutinas_comun.js?v=24';
 
 export function vistaRutinas(contenedor, ctx, params) {
   const esDueno = ctx.perfil.rol === 'dueno';

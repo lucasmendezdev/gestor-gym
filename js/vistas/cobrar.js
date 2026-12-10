@@ -1,9 +1,9 @@
 // Cobrar cuotas y recibo (Etapa 6).
 // Rutas: #/cobrar (buscar socio) · #/cobrar/<socio> (cobro) · #/cobrar/<socio>/recibo/<cobro> (recibo).
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=23';
-import { moneda, fecha, fechaHora } from '../formato.js?v=23';
-import { campo, aviso, enviar, flash, nuevaClave, esUuid } from '../ui.js?v=23';
-import { busqueda } from './socios.js?v=23';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=24';
+import { moneda, fecha, fechaHora } from '../formato.js?v=24';
+import { campo, aviso, enviar, flash, nuevaClave, esUuid } from '../ui.js?v=24';
+import { busqueda } from './socios.js?v=24';
 
 export function vistaCobrar(contenedor, ctx, params) {
   const socio = (params && params[0]) || '';
@@ -82,7 +82,7 @@ function vistaCobro(contenedor, ctx, socioId) {
     const err = crear('div', { 'aria-live': 'polite' });
     const boton = crear('button', { type: 'submit', class: 'boton', id: 'btn-cobrar', disabled: true }, 'Cobrar');
 
-    const f = crear('form', { class: 'formulario', novalidate: true },
+    const f = crear('form', { class: 'formulario cobro-form', novalidate: true },
       !caja.hay_caja ? crear('p', { class: 'aviso-caja error', id: 'aviso-sin-caja' }, 'No hay caja abierta: este cobro queda sin caja y no entra en el arqueo.') : null,
       campo('Meses a cobrar', meses, (ctx.edicion === 'base' ? 'De 1 a 24.' : 'De 1 a 24. Si hay un paquete por adelantado para esa cantidad, el sistema aplica el descuento.')),
       campo('Medio de pago', medio),

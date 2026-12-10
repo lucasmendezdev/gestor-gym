@@ -380,7 +380,7 @@ a.dato.enlace-dato:hover, a.dato.enlace-dato:focus-visible { border-color: var(-
   .socio-acciones { padding: 0 1rem .75rem; }
   .socio-acciones .boton { flex: 1; margin: 0; }
 }
-/* v21: acciones en la fila, orden, aviso de cambios y diálogo de descarte */
+/* v24: acciones en la fila, orden, aviso de cambios y diálogo de descarte */
 .socio-acciones { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-right: .75rem; }
 .socio-acciones .boton { min-height: 44px; min-width: 44px; }
 .socio-acciones .boton.btn-editar-fila { margin-right: 0; align-self: auto; }
@@ -397,7 +397,7 @@ a.dato.enlace-dato:hover, a.dato.enlace-dato:focus-visible { border-color: var(-
 .dialogo .boton { min-height: 48px; }
 @media (min-width: 821px) { .dialogo-fondo { align-items: center; } }
 
-/* ---------- v23: Inicio reordenado (atención, hoy, dinero) ---------- */
+/* ---------- v24: Inicio reordenado (atención, hoy, dinero) ---------- */
 .grilla-atencion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .tarjeta-atencion { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap;
   background: var(--superficie); border: 1px solid var(--borde); border-left: 5px solid var(--borde); border-radius: var(--radio);
@@ -416,7 +416,7 @@ a.dato.enlace-dato:hover, a.dato.enlace-dato:focus-visible { border-color: var(-
   .atencion-botones .boton { flex: 1; }
 }
 
-/* v23: Socios compacto */
+/* v24: Socios compacto */
 .cabecera-vista #btn-nuevo-socio { margin-left: auto; }
 .fila-orden { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
 .fila-orden .estado-busqueda { flex: 1; min-width: 0; margin: .6rem 0; }
@@ -427,7 +427,7 @@ a.dato.enlace-dato:hover, a.dato.enlace-dato:focus-visible { border-color: var(-
 }
 
 /* ======================================================================
-   v23 · Estilo limpio: más aire, menos bordes y sombras, un solo acento.
+   v24 · Estilo limpio: más aire, menos bordes y sombras, un solo acento.
    (Va al final para ajustar lo anterior sin tocar cada regla.)
    ====================================================================== */
 :root {
@@ -498,7 +498,7 @@ input, select, textarea { border-radius: 12px; border-color: var(--borde); }
     content: ""; position: absolute; top: 6px; left: 50%; width: 22px; height: 4px; margin-left: -11px; border-radius: 2px; background: var(--acento); }
 }
 
-/* v23 · Identidad: logo y color */
+/* v24 · Identidad: logo y color */
 .fila-logo { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
 .logo-vista { width: 96px; height: 96px; border-radius: 20px; border: 1px solid var(--borde); background: var(--acento);
   display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none; }
@@ -522,9 +522,57 @@ input, select, textarea { border-radius: 12px; border-color: var(--borde); }
 .muestra[data-color="#be185d"] { background: #be185d; }
 .muestra[data-color="#1f2937"] { background: #1f2937; }
 
-/* v23 · Cobrar: el total se destaca y, en el teléfono, el botón queda a la vista */
+/* v24 · Cobrar: el total se destaca y, en el teléfono, el botón queda a la vista */
 #d-total { font-size: 1.5rem; font-weight: 700; }
 #btn-cobrar { min-height: 52px; font-size: 1.05rem; }
 @media (max-width: 820px) {
   #btn-cobrar { position: sticky; bottom: calc(var(--alto-inferior) + .75rem + env(safe-area-inset-bottom)); z-index: 4; box-shadow: 0 6px 18px rgba(20, 32, 43, .18); }
+}
+
+/* ===== v24: estructura como en los bocetos ===== */
+.titulo-vista h2 { margin: 0; }
+.sub-vista { margin: .2rem 0 0; font-size: .95rem; }
+.dos-columnas { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.col-principal, .col-lateral { min-width: 0; }
+.buscador-grande { padding: 1.5rem; }
+.buscador-grande input { font-size: 1.35rem; min-height: 60px; margin-top: .4rem; }
+.ayuda-buscador { margin: .6rem 0 0; font-size: .9rem; }
+.datos-caja { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; margin-top: .5rem; }
+.dato-caja { display: flex; flex-direction: column; gap: .25rem; padding: .9rem 1rem; border: 1px solid var(--borde); border-radius: 14px; background: var(--fondo); }
+.dato-caja strong { font-size: 1.5rem; }
+.dato-caja.chico-valor strong { font-size: 1rem; }
+.dato-caja.destacado { background: var(--acento-suave); border-color: var(--acento); }
+.dato-caja.destacado strong { color: var(--acento-oscuro); }
+.marca-lateral::before { content: ''; flex: none; width: 10px; height: 28px; border-radius: 5px; background: var(--acento); }
+.marca-lateral:has(img:not([hidden]))::before { display: none; }
+@media (min-width: 821px) {
+  .barra { display: none; }
+  .contenido { padding-top: 2rem; }
+  .cabecera-vista { margin-bottom: 1.25rem; }
+}
+@media (max-width: 820px) {
+  .dos-columnas { grid-template-columns: 1fr; }
+  .col-lateral { order: 2; }
+  .sub-vista { display: none; }
+}
+.ficha-columnas { margin-top: 1rem; }
+.ficha-columnas .col-principal, .ficha-columnas .col-lateral { display: flex; flex-direction: column; gap: 1rem; }
+@media (min-width: 821px) {
+  .cobro-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 1.5rem; align-items: start; }
+  .cobro-form > * { grid-column: 1; }
+  .cobro-form > #zona-detalle { grid-column: 2; grid-row: 1 / span 4; padding: 1.1rem; border: 1px solid var(--borde); border-radius: 14px; background: var(--fondo); }
+  .cobro-form > #zona-detalle::before { content: 'Resumen'; display: block; font-weight: 700; margin-bottom: .5rem; }
+  .cobro-form > .aviso-caja { grid-column: 1 / -1; }
+}
+
+/* v24: Rutinas en grilla, Ingreso y Configuración en tarjetas */
+#lista-rutinas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .9rem; padding: 0; list-style: none; }
+#lista-rutinas > .plan-item { flex-direction: column; align-items: stretch; border: 1px solid var(--borde); border-radius: 16px; background: var(--superficie); padding: 1.1rem; margin: 0; }
+.pagina-login { background: var(--fondo); }
+.pagina-login .login { max-width: 440px; }
+.pagina-login .marca { text-align: center; margin-bottom: 1.25rem; }
+.pagina-login .tarjeta { padding: 1.75rem; border-radius: 20px; box-shadow: 0 8px 28px rgba(15, 30, 25, .07); }
+@media (min-width: 821px) {
+  .lista-config { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .9rem; }
+  .lista-config > a { border: 1px solid var(--borde); border-radius: 16px; background: var(--superficie); padding: 1.1rem 1.25rem; }
 }
