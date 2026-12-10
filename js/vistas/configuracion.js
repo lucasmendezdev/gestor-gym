@@ -1,15 +1,16 @@
 // Configuración (solo dueño): negocio, planes, descuentos, recargos, plantillas, equipo, medios de pago y categorías.
-import { crear } from '../comun.js?v=22';
-import { vistaPlanes } from './planes.js?v=22';
-import { vistaListaSimple, CFG_MEDIOS, CFG_CATEGORIAS } from './lista_simple.js?v=22';
-import { vistaNegocio } from './config_negocio.js?v=22';
-import { vistaPlantillas } from './config_plantillas.js?v=22';
-import { vistaDescuentos } from './config_descuentos.js?v=22';
-import { vistaRecargos } from './config_recargos.js?v=22';
-import { vistaEquipo } from './config_equipo.js?v=22';
+import { crear } from '../comun.js?v=23';
+import { vistaPlanes } from './planes.js?v=23';
+import { vistaListaSimple, CFG_MEDIOS, CFG_CATEGORIAS } from './lista_simple.js?v=23';
+import { vistaNegocio } from './config_negocio.js?v=23';
+import { vistaPlantillas } from './config_plantillas.js?v=23';
+import { vistaDescuentos } from './config_descuentos.js?v=23';
+import { vistaRecargos } from './config_recargos.js?v=23';
+import { vistaEquipo } from './config_equipo.js?v=23';
+import { vistaIdentidad } from './config_identidad.js?v=23';
 
 const SUBVISTAS = {
-  negocio: vistaNegocio, plantillas: vistaPlantillas, descuentos: vistaDescuentos, recargos: vistaRecargos, equipo: vistaEquipo,
+  negocio: vistaNegocio, identidad: vistaIdentidad, plantillas: vistaPlantillas, descuentos: vistaDescuentos, recargos: vistaRecargos, equipo: vistaEquipo,
 };
 
 const SOLO_FULL = ['descuentos', 'recargos', 'plantillas'];
@@ -32,6 +33,7 @@ export function vistaConfiguracion(contenedor, ctx, params) {
     base ? crear('p', { class: 'suave', id: 'nota-base' }, 'Plan Base: descuentos, recargos, plantillas editables, reportes, avisos de vencimiento y mora, y más de un usuario de recepción son del Plan Full.') : null,
     crear('div', { class: 'lista-config' },
       link('cfg-negocio', '#/configuracion/negocio', 'Datos del negocio', 'Nombre, zona horaria, prefijo de WhatsApp y días de aviso.'),
+      link('cfg-identidad', '#/configuracion/identidad', 'Identidad del gimnasio', 'Logo y color de la app.'),
       link('cfg-planes', '#/configuracion/planes', 'Planes', 'Nombre, días por semana y precio de cada plan.'),
       base ? null : link('cfg-descuentos', '#/configuracion/descuentos', 'Descuentos y paquetes', 'Descuentos de membresía y pago de varios meses adelantados.'),
       base ? null : link('cfg-recargos', '#/configuracion/recargos', 'Recargos por mora', 'Qué porcentaje se suma según los días de atraso.'),

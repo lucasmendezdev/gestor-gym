@@ -1,8 +1,8 @@
 // Caja: abrir, cerrar, ingresos, gastos, retiros y anulaciones (Etapa 5).
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=22';
-import { moneda, fechaHora, hoyEn } from '../formato.js?v=22';
-import { campo, aviso, enviar, flash, nuevaClave } from '../ui.js?v=22';
-import { leerMonto } from './ficha_membresia.js?v=22';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=23';
+import { moneda, fechaHora, hoyEn } from '../formato.js?v=23';
+import { campo, aviso, enviar, flash, nuevaClave } from '../ui.js?v=23';
+import { leerMonto } from './ficha_membresia.js?v=23';
 
 const TIPOS = { cobro_cuota: 'Cobro de cuota', ingreso: 'Ingreso', retiro: 'Retiro', gasto: 'Gasto', anulacion: 'Anulación' };
 
@@ -216,7 +216,7 @@ export function vistaCaja(contenedor, ctx) {
           crear('button', { type: 'button', class: 'boton secundario chico', id: 'btn-gasto', onclick: () => abrirPanel('Gasto', formGasto(l, false)) }, 'Gasto'));
         if (esDueno) botones.append(crear('button', { type: 'button', class: 'boton secundario chico', id: 'btn-retiro', onclick: () => abrirPanel('Retiro', formRetiro(l)) }, 'Retiro'));
       }
-      if (!vieja || esDueno) botones.append(crear('button', { type: 'button', class: 'boton chico', id: 'btn-cerrar', onclick: () => abrirPanel('Cerrar caja', formCerrar(est)) }, 'Cerrar caja'));
+      if (!vieja || esDueno) botones.append(crear('button', { type: 'button', class: 'boton secundario peligro chico', id: 'btn-cerrar', onclick: () => abrirPanel('Cerrar caja', formCerrar(est)) }, 'Cerrar caja'));
 
       const anulados = new Set(movs.filter((m) => m.anula_a).map((m) => m.anula_a));
       const lista = crear('ul', { class: 'lista-planes', id: 'movimientos' });

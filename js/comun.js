@@ -1,9 +1,9 @@
 // comun.js · conexión con Supabase y utilidades compartidas.
 // Regla de oro: lo que viene de la base se muestra SIEMPRE con textContent,
 // nunca con innerHTML.
-import { CONFIG } from './config.js?v=22';
+import { CONFIG } from './config.js?v=23';
 
-export const VERSION = 'Etapa 11 · v22';
+export const VERSION = 'Etapa 11 · v23';
 
 export function configurado() {
   const u = CONFIG.supabase_url || '';
@@ -67,18 +67,25 @@ export async function rpc(nombre, args) {
 
 export const enLinea = () => navigator.onLine !== false;
 
-export function aplicarMarca(nombre) {
+export const COLORES_MARCA = [
+  { valor: '#0f766e', nombre: 'Verde azulado' }, { valor: '#2563eb', nombre: 'Azul' }, { valor: '#7c3aed', nombre: 'Violeta' },
+  { valor: '#c2410c', nombre: 'Naranja' }, { valor: '#be185d', nombre: 'Rosa' }, { valor: '#1f2937', nombre: 'Gris oscuro' }];
+export const LOGO_VALIDO = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/;
+
+// marca (opcional): { color_acento, logo } guardados por el dueño en la base. Si no hay, se usa config.js.
+export function aplicarMarca(nombre, marca) {
   const raiz = document.documentElement;
-  if (/^#[0-9a-fA-F]{6}$/.test(CONFIG.color_acento || '')) {
-    raiz.style.setProperty('--acento', CONFIG.color_acento);
-  }
+  const m = marca || {};
+  const color = COLORES_MARCA.some((c) => c.valor === m.color_acento) ? m.color_acento : CONFIG.color_acento;
+  if (/^#[0-9a-fA-F]{6}$/.test(color || '')) raiz.style.setProperty('--acento', color);
   const n = nombre || CONFIG.nombre;
   document.querySelectorAll('[data-version]').forEach((el) => { el.textContent = VERSION; });
   document.querySelectorAll('[data-nombre-gym]').forEach((el) => { el.textContent = n; });
   document.title = n;
+  const origen = typeof m.logo === 'string' && m.logo.length <= 150000 && LOGO_VALIDO.test(m.logo) ? m.logo : CONFIG.logo;
   const logo = document.querySelector('[data-logo]');
   if (logo) {
-    if (CONFIG.logo) { logo.src = CONFIG.logo; logo.hidden = false; } else { logo.hidden = true; }
+    if (origen) { logo.src = origen; logo.hidden = false; } else { logo.hidden = true; }
   }
 }
 

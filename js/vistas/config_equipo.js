@@ -1,7 +1,7 @@
 // Configuración · Equipo e invitaciones (solo dueño).
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=22';
-import { aviso, enviar, flash } from '../ui.js?v=22';
-import { fechaHora } from '../formato.js?v=22';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=23';
+import { aviso, enviar, flash } from '../ui.js?v=23';
+import { fechaHora } from '../formato.js?v=23';
 
 export function vistaEquipo(contenedor, ctx) {
   let activa = true;

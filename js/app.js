@@ -1,7 +1,7 @@
-import { CONFIG } from './config.js?v=22';
-import { configurado, cliente, obtenerPerfil, traducirError, aplicarMarca, crear, icono, enLinea } from './comun.js?v=22';
-import { VISTAS } from './vistas.js?v=22';
-import { iniciarInactividad } from './inactividad.js?v=22';
+import { CONFIG } from './config.js?v=23';
+import { configurado, cliente, obtenerPerfil, traducirError, aplicarMarca, crear, icono, enLinea } from './comun.js?v=23';
+import { VISTAS } from './vistas.js?v=23';
+import { iniciarInactividad } from './inactividad.js?v=23';
 
 // Orden del menú. "principal" = va en la barra inferior del teléfono.
 const SECCIONES = [
@@ -137,7 +137,12 @@ async function arrancar() {
     if (data && data.edicion === 'base') ctx.edicion = 'base';
   } catch (_) { /* sin dato: se asume Full (las funciones igual lo validan en la base) */ }
   ctx.negocio = nombreGym;
-  aplicarMarca(nombreGym);
+  ctx.marca = null;
+  try {
+    const { data, error } = await cliente().from('negocio').select('color_acento, logo').limit(1).maybeSingle();
+    if (!error && data) ctx.marca = { color_acento: data.color_acento || null, logo: data.logo || null };
+  } catch (_) { /* la base todavía no tiene 16_identidad.sql: se usa config.js */ }
+  aplicarMarca(nombreGym, ctx.marca);
 
   visibles = SECCIONES.filter((s) => (!s.soloDueno || r.perfil.rol === 'dueno') && (!s.soloFull || ctx.edicion !== 'base'));
   $('usuario-nombre').textContent = r.perfil.nombre;

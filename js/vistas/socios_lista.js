@@ -1,8 +1,8 @@
 // Listado de socios: todos juntos, con estado, filtros, búsqueda y (solo dueño) edición desde la lista.
-import { crear, rpc, traducirError, enLinea } from '../comun.js?v=22';
-import { diasEntre, fecha, hoyEn, plural } from '../formato.js?v=22';
-import { campo, aviso, enviar, flash } from '../ui.js?v=22';
-import { formAviso } from './avisos.js?v=22';
+import { crear, rpc, traducirError, enLinea } from '../comun.js?v=23';
+import { diasEntre, fecha, hoyEn, plural } from '../formato.js?v=23';
+import { campo, aviso, enviar, flash } from '../ui.js?v=23';
+import { formAviso } from './avisos.js?v=23';
 
 const FILTROS = [
   { id: 'todos', texto: 'Todos' },

@@ -1,10 +1,10 @@
 // Ficha de un socio: datos, estado, edición, baja y reactivación.
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=22';
-import { estadoSocio, fecha, hoyEn } from '../formato.js?v=22';
-import { campo, aviso, enviar } from '../ui.js?v=22';
-import { formAviso } from './avisos.js?v=22';
-import { bloqueMembresia, cargarExtra } from './ficha_membresia.js?v=22';
-import { bloqueRutinas } from './ficha_rutinas.js?v=22';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=23';
+import { estadoSocio, fecha, hoyEn } from '../formato.js?v=23';
+import { campo, aviso, enviar } from '../ui.js?v=23';
+import { formAviso } from './avisos.js?v=23';
+import { bloqueMembresia, cargarExtra } from './ficha_membresia.js?v=23';
+import { bloqueRutinas } from './ficha_rutinas.js?v=23';
 
 export function vistaFicha(contenedor, ctx, id) {
   let activa = true;
