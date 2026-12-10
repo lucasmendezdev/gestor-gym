@@ -7,8 +7,8 @@
 // del tiempo, si es menor) avisa en pantalla con una cuenta regresiva y un
 // botón "Seguir trabajando". Cualquier clic, tecla, rueda o toque cuenta como
 // actividad y cancela el aviso.
-import { CONFIG } from './config.js?v=21';
-import { crear } from './comun.js?v=21';
+import { CONFIG } from './config.js?v=22';
+import { crear } from './comun.js?v=22';
 
 export const MINUTOS_POR_DEFECTO = 30;
 

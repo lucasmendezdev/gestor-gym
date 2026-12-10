@@ -1,8 +1,8 @@
 // Listado de socios: todos juntos, con estado, filtros, búsqueda y (solo dueño) edición desde la lista.
-import { crear, rpc, traducirError, enLinea } from '../comun.js?v=21';
-import { diasEntre, fecha, hoyEn, plural } from '../formato.js?v=21';
-import { campo, aviso, enviar, flash } from '../ui.js?v=21';
-import { formAviso } from './avisos.js?v=21';
+import { crear, rpc, traducirError, enLinea } from '../comun.js?v=22';
+import { diasEntre, fecha, hoyEn, plural } from '../formato.js?v=22';
+import { campo, aviso, enviar, flash } from '../ui.js?v=22';
+import { formAviso } from './avisos.js?v=22';
 
 const FILTROS = [
   { id: 'todos', texto: 'Todos' },
@@ -15,9 +15,9 @@ const FILTROS = [
 ];
 
 const ORDENES = [
-  { id: 'apellido', texto: 'Apellido (A–Z)' },
-  { id: 'atraso', texto: 'Más atrasados primero' },
-  { id: 'vence', texto: 'Vence más pronto' }
+  { id: 'apellido', texto: 'Orden: Apellido' },
+  { id: 'atraso', texto: 'Orden: Más atrasados' },
+  { id: 'vence', texto: 'Orden: Vence antes' }
 ];
 
 // Texto sin tildes ni mayúsculas, para buscar.
@@ -75,7 +75,7 @@ export function listado(contenedor, ctx) {
   let orden = ctx.ordenSocios && ORDENES.some((o) => o.id === ctx.ordenSocios) ? ctx.ordenSocios : 'apellido';
   let boton = null;         // botón "Editar" que abrió el panel (para devolver el foco)
 
-  const entrada = crear('input', { id: 'buscar', type: 'search', placeholder: 'N.º de socio, DNI, apellido o nombre',
+  const entrada = crear('input', { id: 'buscar', type: 'search', placeholder: 'N.º, DNI o nombre',
     autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', enterkeyhint: 'search', maxlength: '60' });
   const selOrden = crear('select', { id: 'orden', 'aria-label': 'Ordenar por',
     onchange: () => { orden = selOrden.value; ctx.ordenSocios = orden; pintarLista(); } },
@@ -89,12 +89,12 @@ export function listado(contenedor, ctx) {
   const nuevo = crear('a', { href: '#/socios/nuevo', class: 'boton chico enlace-boton', id: 'btn-nuevo-socio' }, 'Nuevo socio');
 
   contenedor.replaceChildren(
-    crear('div', { class: 'cabecera-vista' }, crear('h2', {}, 'Socios'), nuevo),
+    crear('div', { class: 'cabecera-vista' }, crear('h2', { class: 'solo-lectores' }, 'Socios'), nuevo),
     mensajes,
-    crear('div', { class: 'tarjeta' }, crear('label', { for: 'buscar' }, 'Buscar socio'), crear('div', { class: 'buscar-orden' }, entrada,
-      crear('label', { for: 'orden', class: 'solo-lectores' }, 'Ordenar por'), selOrden)),
+    crear('div', { class: 'tarjeta' }, crear('label', { for: 'buscar' }, 'Buscar socio'), entrada),
     chips,
-    crear('div', { class: 'socios-layout' }, crear('div', { class: 'socios-columna' }, estado, lista), panel));
+    crear('div', { class: 'socios-layout' }, crear('div', { class: 'socios-columna' },
+      crear('div', { class: 'fila-orden' }, estado, crear('label', { for: 'orden', class: 'solo-lectores' }, 'Ordenar por'), selOrden), lista), panel));
   flash(ctx, mensajes);
 
   const visibles = () => FILTROS.filter((f) => !f.soloDueno || esDueno);

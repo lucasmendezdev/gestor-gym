@@ -1,6 +1,6 @@
 // Alta de socio.
-import { crear, rpc } from '../comun.js?v=21';
-import { campo, aviso, enviar, limpiarTelefono, soloNumeros } from '../ui.js?v=21';
+import { crear, rpc } from '../comun.js?v=22';
+import { campo, aviso, enviar, limpiarTelefono, soloNumeros } from '../ui.js?v=22';
 
 export function vistaSocioNuevo(contenedor, ctx) {
   const esDueno = ctx.perfil.rol === 'dueno';
