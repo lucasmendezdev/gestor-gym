@@ -1,6 +1,6 @@
 // Rutinas · editor de una rutina (solo dueño): datos, días y ejercicios con series, repeticiones y descanso.
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=25';
-import { campo, aviso, enviar, esUuid } from '../ui.js?v=25';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=24';
+import { campo, aviso, enviar, esUuid } from '../ui.js?v=24';
 
 const MAX_DIAS = 7; const MAX_EJ = 30;
 const diaNuevo = (n) => ({ nombre: 'Día ' + n, ejercicios: [ejNuevo()] });

@@ -1,8 +1,8 @@
 // Caja: abrir, cerrar, ingresos, gastos, retiros y anulaciones (Etapa 5).
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=25';
-import { moneda, fechaHora, hoyEn } from '../formato.js?v=25';
-import { campo, aviso, enviar, flash, nuevaClave } from '../ui.js?v=25';
-import { leerMonto } from './ficha_membresia.js?v=25';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=24';
+import { moneda, fechaHora, hoyEn } from '../formato.js?v=24';
+import { campo, aviso, enviar, flash, nuevaClave } from '../ui.js?v=24';
+import { leerMonto } from './ficha_membresia.js?v=24';
 
 const TIPOS = { cobro_cuota: 'Cobro de cuota', ingreso: 'Ingreso', retiro: 'Retiro', gasto: 'Gasto', anulacion: 'Anulación' };
 
@@ -200,21 +200,13 @@ export function vistaCaja(contenedor, ctx) {
       }
     } else {
       const c = est.caja;
-      const dato = (rot, val, extra, id, nota) => crear('div', { class: 'dato-caja' + (extra ? ' ' + extra : '') },
-        crear('span', { class: 'suave' }, rot), crear('strong', id ? { id } : {}, val), nota ? crear('span', { class: 'suave nota-dato' }, nota) : null);
-      const esEf = (m) => { const x = l.medios.find((y) => y.id === m.medio_pago_id); return !!(x && x.es_efectivo); };
-      const anuladosIds = new Set(movs.filter((m) => m.anula_a).map((m) => m.anula_a));
-      const vivos = movs.filter((m) => esEf(m) && !m.anula_a && !anuladosIds.has(m.id));
-      const entra = vivos.filter((m) => Number(m.monto) > 0).reduce((a, m) => a + Number(m.monto), 0);
-      const sale = vivos.filter((m) => Number(m.monto) < 0).reduce((a, m) => a + Number(m.monto), 0);
+      const dato = (rot, val, extra, id) => crear('div', { class: 'dato-caja' + (extra ? ' ' + extra : '') },
+        crear('span', { class: 'suave' }, rot), crear('strong', id ? { id } : {}, val));
       const dl = crear('div', { class: 'datos-caja' },
-        dato('Efectivo inicial', moneda(c.monto_inicial)),
-        dato('Ingresos en efectivo', moneda(entra), '', 'tot-entra'),
-        dato('Gastos y retiros', '−' + moneda(Math.abs(sale)), '', 'tot-sale'));
-      if (esDueno && c.monto_esperado != null) dl.append(dato('Efectivo esperado', moneda(c.monto_esperado), 'destacado', 'esperado', 'Lo que debería haber en caja'));
-      bloques.push(crear('div', { class: 'caja-abierta-bloque', id: 'caja-abierta' },
-        crear('h3', { class: 'solo-lectores' }, 'Caja abierta'),
-        crear('span', { class: 'pastilla ok pastilla-caja' }, 'Abierta desde ' + fechaHora(c.abierta_en, ctx.zona) + (c.abierta_por === ctx.perfil.id ? ' (por vos)' : '')), dl));
+        dato('Abierta', fechaHora(c.abierta_en, ctx.zona) + (c.abierta_por === ctx.perfil.id ? ' (por vos)' : ''), 'chico-valor'),
+        dato('Efectivo inicial', moneda(c.monto_inicial)));
+      if (esDueno && c.monto_esperado != null) dl.append(dato('Efectivo esperado', moneda(c.monto_esperado), 'destacado', 'esperado'));
+      bloques.push(crear('div', { class: 'tarjeta', id: 'caja-abierta' }, crear('h3', {}, 'Caja abierta'), dl));
       if (vieja) {
         bloques.push(aviso(esDueno ? 'Esta caja quedó abierta de un día anterior. Cerrala escribiendo en las notas por qué.'
           : 'Esta caja quedó abierta de un día anterior. Pedile al dueño que la cierre: hasta entonces no se puede operar.', 'error'));
@@ -222,9 +214,9 @@ export function vistaCaja(contenedor, ctx) {
       }
       if (!vieja) {
         botones.append(
-          crear('button', { type: 'button', class: 'boton secundario chico', id: 'btn-ingreso', onclick: () => abrirPanel('Ingreso', formIngreso(l, false)) }, 'Registrar ingreso'),
-          crear('button', { type: 'button', class: 'boton secundario chico', id: 'btn-gasto', onclick: () => abrirPanel('Gasto', formGasto(l, false)) }, 'Registrar gasto'));
-        if (esDueno) botones.append(crear('button', { type: 'button', class: 'boton secundario chico', id: 'btn-retiro', onclick: () => abrirPanel('Retiro', formRetiro(l)) }, 'Registrar retiro'));
+          crear('button', { type: 'button', class: 'boton secundario chico', id: 'btn-ingreso', onclick: () => abrirPanel('Ingreso', formIngreso(l, false)) }, 'Ingreso'),
+          crear('button', { type: 'button', class: 'boton secundario chico', id: 'btn-gasto', onclick: () => abrirPanel('Gasto', formGasto(l, false)) }, 'Gasto'));
+        if (esDueno) botones.append(crear('button', { type: 'button', class: 'boton secundario chico', id: 'btn-retiro', onclick: () => abrirPanel('Retiro', formRetiro(l)) }, 'Retiro'));
       }
       if (!vieja || esDueno) botones.append(crear('button', { type: 'button', class: 'boton secundario peligro chico', id: 'btn-cerrar', onclick: () => abrirPanel('Cerrar caja', formCerrar(est)) }, 'Cerrar caja'));
 
@@ -246,8 +238,8 @@ export function vistaCaja(contenedor, ctx) {
         if (m.tipo === 'cobro_cuota' && esDueno) item.append(crear('span', { class: 'suave nota-cobro' }, 'Se anula desde el cobro.'));
         lista.append(item);
       });
-      bloques.push(botones, crear('div', { class: 'tarjeta tarjeta-movs' }, crear('h3', { class: 'titulo-lista' }, 'Movimientos de esta caja'),
-        movs.length ? lista : crear('p', { class: 'suave', id: 'sin-movs' }, 'Todavía no hay movimientos.')));
+      bloques.push(botones, crear('h3', { class: 'titulo-lista' }, 'Movimientos de esta caja'),
+        movs.length ? lista : crear('p', { class: 'suave', id: 'sin-movs' }, 'Todavía no hay movimientos.'));
     }
     zona.replaceChildren(...bloques);
   }

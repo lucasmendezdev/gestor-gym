@@ -1,7 +1,7 @@
 // Configuración · Identidad (solo dueño): logo y color de la app. Se guarda en la base y se ve en todos los equipos.
-import { crear, rpc, aplicarMarca, COLORES_MARCA, LOGO_VALIDO } from '../comun.js?v=25';
-import { CONFIG } from '../config.js?v=25';
-import { aviso, enviar, flash } from '../ui.js?v=25';
+import { crear, rpc, aplicarMarca, COLORES_MARCA, LOGO_VALIDO } from '../comun.js?v=24';
+import { CONFIG } from '../config.js?v=24';
+import { aviso, enviar, flash } from '../ui.js?v=24';
 
 const LADO = 256;        // el logo se achica a 256 px de lado como máximo
 const MAX = 140000;      // tope de caracteres (la base acepta hasta 150.000)
