@@ -1,9 +1,9 @@
 // comun.js · conexión con Supabase y utilidades compartidas.
 // Regla de oro: lo que viene de la base se muestra SIEMPRE con textContent,
 // nunca con innerHTML.
-import { CONFIG } from './config.js?v=25';
+import { CONFIG } from './config.js?v=23';
 
-export const VERSION = 'Etapa 11 · v25';
+export const VERSION = 'Etapa 11 · v23';
 
 export function configurado() {
   const u = CONFIG.supabase_url || '';
@@ -87,8 +87,6 @@ export function aplicarMarca(nombre, marca) {
   if (logo) {
     if (origen) { logo.src = origen; logo.hidden = false; } else { logo.hidden = true; }
   }
-  const ini = n.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'G';
-  document.querySelectorAll('[data-iniciales]').forEach((el) => { el.textContent = ini; el.hidden = !!(logo && origen); });
 }
 
 // Crea un elemento: crear('div', {class:'x'}, 'texto', otroElemento)

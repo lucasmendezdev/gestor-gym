@@ -1,7 +1,7 @@
 // Configuración · Plantillas de aviso por WhatsApp (solo dueño).
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=25';
-import { aviso, enviar, flash } from '../ui.js?v=25';
-import { fechaHora } from '../formato.js?v=25';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=23';
+import { aviso, enviar, flash } from '../ui.js?v=23';
+import { fechaHora } from '../formato.js?v=23';
 
 const TIPOS = [
   { tipo: 'bienvenida', titulo: 'Bienvenida', vars: ['nombre', 'numero'], cuando: 'Se manda desde la ficha del socio.' },
