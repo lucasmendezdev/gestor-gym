@@ -1,13 +1,13 @@
 // Configuración (solo dueño): negocio, planes, descuentos, recargos, plantillas, equipo, medios de pago y categorías.
-import { crear } from '../comun.js?v=24';
-import { vistaPlanes } from './planes.js?v=24';
-import { vistaListaSimple, CFG_MEDIOS, CFG_CATEGORIAS } from './lista_simple.js?v=24';
-import { vistaNegocio } from './config_negocio.js?v=24';
-import { vistaPlantillas } from './config_plantillas.js?v=24';
-import { vistaDescuentos } from './config_descuentos.js?v=24';
-import { vistaRecargos } from './config_recargos.js?v=24';
-import { vistaEquipo } from './config_equipo.js?v=24';
-import { vistaIdentidad } from './config_identidad.js?v=24';
+import { crear } from '../comun.js?v=23';
+import { vistaPlanes } from './planes.js?v=23';
+import { vistaListaSimple, CFG_MEDIOS, CFG_CATEGORIAS } from './lista_simple.js?v=23';
+import { vistaNegocio } from './config_negocio.js?v=23';
+import { vistaPlantillas } from './config_plantillas.js?v=23';
+import { vistaDescuentos } from './config_descuentos.js?v=23';
+import { vistaRecargos } from './config_recargos.js?v=23';
+import { vistaEquipo } from './config_equipo.js?v=23';
+import { vistaIdentidad } from './config_identidad.js?v=23';
 
 const SUBVISTAS = {
   negocio: vistaNegocio, identidad: vistaIdentidad, plantillas: vistaPlantillas, descuentos: vistaDescuentos, recargos: vistaRecargos, equipo: vistaEquipo,

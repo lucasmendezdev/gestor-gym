@@ -1,6 +1,6 @@
 // Configuración · Descuentos y paquetes de pago adelantado (solo dueño).
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=24';
-import { campo, aviso, enviar, flash } from '../ui.js?v=24';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=23';
+import { campo, aviso, enviar, flash } from '../ui.js?v=23';
 
 const CATEGORIAS = { plan: 'Plan', familiar: 'Familiar', promo: 'Promoción', otro: 'Otro' };
 const num = (t) => Number(String(t).trim().replace(',', '.'));

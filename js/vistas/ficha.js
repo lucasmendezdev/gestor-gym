@@ -1,10 +1,10 @@
 // Ficha de un socio: datos, estado, edición, baja y reactivación.
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=24';
-import { estadoSocio, fecha, hoyEn } from '../formato.js?v=24';
-import { campo, aviso, enviar } from '../ui.js?v=24';
-import { formAviso } from './avisos.js?v=24';
-import { bloqueMembresia, cargarExtra } from './ficha_membresia.js?v=24';
-import { bloqueRutinas } from './ficha_rutinas.js?v=24';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=23';
+import { estadoSocio, fecha, hoyEn } from '../formato.js?v=23';
+import { campo, aviso, enviar } from '../ui.js?v=23';
+import { formAviso } from './avisos.js?v=23';
+import { bloqueMembresia, cargarExtra } from './ficha_membresia.js?v=23';
+import { bloqueRutinas } from './ficha_rutinas.js?v=23';
 
 export function vistaFicha(contenedor, ctx, id) {
   let activa = true;
@@ -145,11 +145,10 @@ export function vistaFicha(contenedor, ctx, id) {
           crear('p', { class: 'suave' }, 'N.º de socio ' + s.numero)),
         crear('span', { class: 'pastilla ' + (baja ? 'neutro' : e.clase) }, baja ? 'De baja' : e.texto)),
       baja ? null : crear('p', { class: 'suave', id: 'ficha-detalle' }, e.detalle),
-      acciones, panel,
-      crear('div', { class: 'dos-columnas ficha-columnas' },
-        crear('div', { class: 'col-principal' }, tarjetaMem,
-          ctx.edicion === 'base' ? null : bloqueRutinas({ ctx, id, baja, esDueno, abrirPanel, cerrarPanel, recargar: cargar })),
-        crear('div', { class: 'col-lateral' }, crear('div', { class: 'tarjeta' }, crear('h3', {}, 'Datos'), datos))));
+      crear('div', { class: 'tarjeta' }, crear('h3', {}, 'Datos'), datos),
+      tarjetaMem,
+      ctx.edicion === 'base' ? null : bloqueRutinas({ ctx, id, baja, esDueno, abrirPanel, cerrarPanel, recargar: cargar }),
+      acciones, panel);
   }
 
   cargar();

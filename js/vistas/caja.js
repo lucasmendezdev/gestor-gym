@@ -1,8 +1,8 @@
 // Caja: abrir, cerrar, ingresos, gastos, retiros y anulaciones (Etapa 5).
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=24';
-import { moneda, fechaHora, hoyEn } from '../formato.js?v=24';
-import { campo, aviso, enviar, flash, nuevaClave } from '../ui.js?v=24';
-import { leerMonto } from './ficha_membresia.js?v=24';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=23';
+import { moneda, fechaHora, hoyEn } from '../formato.js?v=23';
+import { campo, aviso, enviar, flash, nuevaClave } from '../ui.js?v=23';
+import { leerMonto } from './ficha_membresia.js?v=23';
 
 const TIPOS = { cobro_cuota: 'Cobro de cuota', ingreso: 'Ingreso', retiro: 'Retiro', gasto: 'Gasto', anulacion: 'Anulación' };
 
@@ -200,12 +200,10 @@ export function vistaCaja(contenedor, ctx) {
       }
     } else {
       const c = est.caja;
-      const dato = (rot, val, extra, id) => crear('div', { class: 'dato-caja' + (extra ? ' ' + extra : '') },
-        crear('span', { class: 'suave' }, rot), crear('strong', id ? { id } : {}, val));
-      const dl = crear('div', { class: 'datos-caja' },
-        dato('Abierta', fechaHora(c.abierta_en, ctx.zona) + (c.abierta_por === ctx.perfil.id ? ' (por vos)' : ''), 'chico-valor'),
-        dato('Efectivo inicial', moneda(c.monto_inicial)));
-      if (esDueno && c.monto_esperado != null) dl.append(dato('Efectivo esperado', moneda(c.monto_esperado), 'destacado', 'esperado'));
+      const dl = crear('dl', { class: 'detalle-socio' },
+        crear('dt', {}, 'Abierta'), crear('dd', {}, fechaHora(c.abierta_en, ctx.zona) + (c.abierta_por === ctx.perfil.id ? ' (por vos)' : '')),
+        crear('dt', {}, 'Efectivo inicial'), crear('dd', {}, moneda(c.monto_inicial)));
+      if (esDueno && c.monto_esperado != null) dl.append(crear('dt', {}, 'Efectivo esperado'), crear('dd', { id: 'esperado' }, moneda(c.monto_esperado)));
       bloques.push(crear('div', { class: 'tarjeta', id: 'caja-abierta' }, crear('h3', {}, 'Caja abierta'), dl));
       if (vieja) {
         bloques.push(aviso(esDueno ? 'Esta caja quedó abierta de un día anterior. Cerrala escribiendo en las notas por qué.'
