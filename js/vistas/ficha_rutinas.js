@@ -1,8 +1,8 @@
 // Ficha del socio · tarjeta "Rutinas": la vigente, el historial y la asignación de una nueva.
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=24';
-import { fecha, hoyEn } from '../formato.js?v=24';
-import { campo, aviso, enviar } from '../ui.js?v=24';
-import { MOTIVOS } from './rutina_asignada.js?v=24';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=25';
+import { fecha, hoyEn } from '../formato.js?v=25';
+import { campo, aviso, enviar } from '../ui.js?v=25';
+import { MOTIVOS } from './rutina_asignada.js?v=25';
 
 export function bloqueRutinas({ ctx, id, baja, esDueno, abrirPanel, cerrarPanel, recargar }) {
   const zona = crear('div', { id: 'zona-rutinas-socio', 'aria-live': 'polite' });

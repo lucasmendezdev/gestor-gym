@@ -1,9 +1,9 @@
 // Cobrar cuotas y recibo (Etapa 6).
 // Rutas: #/cobrar (buscar socio) · #/cobrar/<socio> (cobro) · #/cobrar/<socio>/recibo/<cobro> (recibo).
-import { crear, cliente, rpc, traducirError } from '../comun.js?v=24';
-import { moneda, fecha, fechaHora } from '../formato.js?v=24';
-import { campo, aviso, enviar, flash, nuevaClave, esUuid } from '../ui.js?v=24';
-import { busqueda } from './socios.js?v=24';
+import { crear, cliente, rpc, traducirError } from '../comun.js?v=25';
+import { moneda, fecha, fechaHora } from '../formato.js?v=25';
+import { campo, aviso, enviar, flash, nuevaClave, esUuid } from '../ui.js?v=25';
+import { busqueda } from './socios.js?v=25';
 
 export function vistaCobrar(contenedor, ctx, params) {
   const socio = (params && params[0]) || '';
@@ -82,14 +82,29 @@ function vistaCobro(contenedor, ctx, socioId) {
     const err = crear('div', { 'aria-live': 'polite' });
     const boton = crear('button', { type: 'submit', class: 'boton', id: 'btn-cobrar', disabled: true }, 'Cobrar');
 
+    const paso = (cls, titulo, ...hijos) => crear('div', { class: 'paso ' + cls }, crear('h3', {}, titulo), ...hijos);
+    const menos = crear('button', { type: 'button', class: 'boton secundario paso-mas-menos', id: 'k-menos', 'aria-label': 'Un mes menos' }, '−');
+    const mas = crear('button', { type: 'button', class: 'boton secundario paso-mas-menos', id: 'k-mas', 'aria-label': 'Un mes más' }, '+');
+    const mover = (d) => { const n = Math.min(24, Math.max(1, (Number(meses.value) || 1) + d)); meses.value = String(n); meses.dispatchEvent(new Event('input', { bubbles: true })); };
+    menos.addEventListener('click', () => mover(-1)); mas.addEventListener('click', () => mover(1));
+    const chips = crear('div', { class: 'chips-medio', role: 'radiogroup', 'aria-label': 'Medio de pago' });
+    [...medio.options].filter((o) => o.value).forEach((o) => chips.append(crear('button', { type: 'button', class: 'chip-medio', role: 'radio', 'aria-checked': 'false', 'data-medio': o.value }, o.textContent)));
+    chips.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-medio]'); if (!b) return;
+      medio.value = b.dataset.medio; medio.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    medio.addEventListener('change', () => chips.querySelectorAll('[data-medio]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.medio === medio.value))));
+    const resumen = crear('div', { class: 'resumen-cobro' }, crear('h3', {}, 'Resumen'), detalle, err, boton);
+
     const f = crear('form', { class: 'formulario cobro-form', novalidate: true },
       !caja.hay_caja ? crear('p', { class: 'aviso-caja error', id: 'aviso-sin-caja' }, 'No hay caja abierta: este cobro queda sin caja y no entra en el arqueo.') : null,
-      campo('Meses a cobrar', meses, (ctx.edicion === 'base' ? 'De 1 a 24.' : 'De 1 a 24. Si hay un paquete por adelantado para esa cantidad, el sistema aplica el descuento.')),
-      campo('Medio de pago', medio),
-      esDueno ? crear('div', { class: 'campo casilla' }, perdonar, crear('label', { for: 'k-perdonar' }, 'Perdonar el recargo por atraso')) : null,
-      filaMotivo, detalle, err, boton);
+      paso('paso-meses', '1 · Meses a cobrar', crear('div', { class: 'stepper' }, menos, campo('Meses a cobrar', meses), mas),
+        crear('p', { class: 'suave ayuda-paso' }, ctx.edicion === 'base' ? 'De 1 a 24.' : 'De 1 a 24. Si hay un paquete por adelantado para esa cantidad, el sistema aplica el descuento.')),
+      paso('paso-medio', '2 · Medio de pago', chips, campo('Medio de pago', medio)),
+      esDueno ? crear('div', { class: 'campo casilla paso' }, perdonar, crear('label', { for: 'k-perdonar' }, 'Perdonar el recargo por atraso')) : null,
+      filaMotivo, resumen);
 
-    zona.replaceChildren(cabecera(est), crear('div', { class: 'tarjeta' }, f));
+    zona.replaceChildren(cabecera(est), f);
 
     async function recalcular() {
       const mio = ++pedido;

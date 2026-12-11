@@ -1,9 +1,9 @@
 // Avisos por WhatsApp (Etapa 8). Rutas: #/avisos (por vencer) · #/avisos/mora (en mora).
 // El sistema prepara el mensaje y abre WhatsApp; el aviso se registra recién cuando la persona
 // toca "Ya lo envié". No muestra importes. La bienvenida se manda desde la ficha del socio.
-import { crear, rpc, traducirError, enLinea } from '../comun.js?v=24';
-import { fecha, fechaHora, hoyEn, diasEntre, plural } from '../formato.js?v=24';
-import { aviso, enviar } from '../ui.js?v=24';
+import { crear, rpc, traducirError, enLinea } from '../comun.js?v=25';
+import { fecha, fechaHora, hoyEn, diasEntre, plural } from '../formato.js?v=25';
+import { aviso, enviar } from '../ui.js?v=25';
 
 const TIPOS = {
   vencimiento: { pestana: 'Por vencer', ruta: '#/avisos', titulo: 'Aviso de vencimiento' },
@@ -75,7 +75,7 @@ export function vistaAvisos(contenedor, ctx, params) {
       crear('p', { class: 'suave', id: 'linea-prefijo' }, 'Se envían por WhatsApp con el prefijo +' + (ctx.prefijo || '549') + '.'))),
     mensajes, pestanas,
     crear('label', { class: 'fila-interruptor', for: 'ver-avisados' }, interruptor, ' Mostrar también los ya avisados'),
-    panel, zona);
+    crear('div', { class: 'dos-columnas avisos-cols' }, crear('div', { class: 'col-principal' }, zona), crear('div', { class: 'col-lateral' }, panel)));
 
   const cerrarPanel = () => { if (formActual && formActual.limpiar) formActual.limpiar(); formActual = null; panel.replaceChildren(); };
 

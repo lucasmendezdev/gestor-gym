@@ -1,13 +1,13 @@
 // Configuración (solo dueño): negocio, planes, descuentos, recargos, plantillas, equipo, medios de pago y categorías.
-import { crear } from '../comun.js?v=24';
-import { vistaPlanes } from './planes.js?v=24';
-import { vistaListaSimple, CFG_MEDIOS, CFG_CATEGORIAS } from './lista_simple.js?v=24';
-import { vistaNegocio } from './config_negocio.js?v=24';
-import { vistaPlantillas } from './config_plantillas.js?v=24';
-import { vistaDescuentos } from './config_descuentos.js?v=24';
-import { vistaRecargos } from './config_recargos.js?v=24';
-import { vistaEquipo } from './config_equipo.js?v=24';
-import { vistaIdentidad } from './config_identidad.js?v=24';
+import { crear } from '../comun.js?v=25';
+import { vistaPlanes } from './planes.js?v=25';
+import { vistaListaSimple, CFG_MEDIOS, CFG_CATEGORIAS } from './lista_simple.js?v=25';
+import { vistaNegocio } from './config_negocio.js?v=25';
+import { vistaPlantillas } from './config_plantillas.js?v=25';
+import { vistaDescuentos } from './config_descuentos.js?v=25';
+import { vistaRecargos } from './config_recargos.js?v=25';
+import { vistaEquipo } from './config_equipo.js?v=25';
+import { vistaIdentidad } from './config_identidad.js?v=25';
 
 const SUBVISTAS = {
   negocio: vistaNegocio, identidad: vistaIdentidad, plantillas: vistaPlantillas, descuentos: vistaDescuentos, recargos: vistaRecargos, equipo: vistaEquipo,
@@ -24,12 +24,24 @@ export function vistaConfiguracion(contenedor, ctx, params) {
       crear('a', { href: '#/configuracion', class: 'boton secundario' }, 'Volver a Configuración')));
     return;
   }
-  if (params[0] === 'planes') return vistaPlanes(contenedor, ctx);
-  if (params[0] === 'medios') return vistaListaSimple(contenedor, ctx, CFG_MEDIOS);
-  if (params[0] === 'categorias') return vistaListaSimple(contenedor, ctx, CFG_CATEGORIAS);
-  if (SUBVISTAS[params[0]]) return SUBVISTAS[params[0]](contenedor, ctx);
+  const MENU = [['negocio', 'Datos del negocio'], ['identidad', 'Identidad (logo y color)'], ['planes', 'Planes'],
+    ...(base ? [] : [['descuentos', 'Descuentos y paquetes'], ['recargos', 'Recargos por mora'], ['plantillas', 'Mensajes de aviso']]),
+    ['equipo', base ? 'Usuario de recepción' : 'Equipo y accesos'], ['medios', 'Medios de pago'], ['categorias', 'Categorías de gasto']];
+  const subvista = params[0] === 'planes' ? (c) => vistaPlanes(c, ctx)
+    : params[0] === 'medios' ? (c) => vistaListaSimple(c, ctx, CFG_MEDIOS)
+    : params[0] === 'categorias' ? (c) => vistaListaSimple(c, ctx, CFG_CATEGORIAS)
+    : SUBVISTAS[params[0]] ? (c) => SUBVISTAS[params[0]](c, ctx) : null;
+  if (subvista) {
+    // En PC se ve el menú de Configuración a la izquierda y la pantalla elegida a la derecha.
+    const detalle = crear('div', { class: 'config-detalle' });
+    const menu = crear('nav', { class: 'config-menu', 'aria-label': 'Configuración' },
+      MENU.map(([id, t]) => crear('a', { href: '#/configuracion/' + id, 'aria-current': id === params[0] ? 'page' : null }, t)));
+    contenedor.replaceChildren(crear('div', { class: 'config-maestro' }, menu, detalle));
+    return subvista(detalle);
+  }
   const link = (id, href, t, d) => crear('a', { href, class: 'tarjeta enlace-tarjeta', id }, crear('strong', {}, t), crear('span', { class: 'suave' }, d));
   contenedor.replaceChildren(...[
+    crear('div', { class: 'cabecera-vista' }, crear('h2', {}, 'Configuración')),
     base ? crear('p', { class: 'suave', id: 'nota-base' }, 'Plan Base: descuentos, recargos, plantillas editables, reportes, avisos de vencimiento y mora, y más de un usuario de recepción son del Plan Full.') : null,
     crear('div', { class: 'lista-config' },
       link('cfg-negocio', '#/configuracion/negocio', 'Datos del negocio', 'Nombre, zona horaria, prefijo de WhatsApp y días de aviso.'),
