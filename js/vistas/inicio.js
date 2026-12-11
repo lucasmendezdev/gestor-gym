@@ -1,6 +1,6 @@
 // Pantalla de inicio: resumen del día. Recepción ve contadores; el dueño, además, el dinero.
-import { crear, rpc, traducirError, enLinea } from '../comun.js?v=23';
-import { moneda, fechaLarga, plural } from '../formato.js?v=23';
+import { crear, rpc, traducirError, enLinea } from '../comun.js?v=25';
+import { moneda, fechaLarga, plural } from '../formato.js?v=25';
 
 function tarjeta(titulo, valor, nota, clase, href) {
   return crear(href ? 'a' : 'div', { class: 'dato ' + (clase || '') + (href ? ' enlace-dato' : ''), href: href || null },
